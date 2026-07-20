@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💎 Onyx Art - AI Image Generator</title>
+    <meta name="description" content="Ubah imajinasi kamu jadi gambar HD. 100% Gratis untuk 5 gambar/hari!">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: radial-gradient(circle at center, rgba(138, 43, 226, 0.2) 0%, transparent 70%);
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+            margin-bottom: 40px;
+        }
+
+        .logo { font-size: 4em; margin-bottom: 20px; text-shadow: 0 0 20px rgba(138, 43, 226, 0.8); }
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #8a2be2, #da70d6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+        .tagline { font-size: 1.3em; color: #b8b8d1; margin-bottom: 30px; }
+
+        .badges {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .badge {
+            background: rgba(138, 43, 226, 0.2);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-stats {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #da70d6;
+        }
+
+        .stat-label {
+            color: #b8b8d1;
+            font-size: 0.9em;
+        }
+
+        .generator {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .generator h2 { font-size: 2em; margin-bottom: 25px; color: #da70d6; }
+
+        .input-group { margin-bottom: 25px; }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #b8b8d1;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            background: rgba(10, 10, 10, 0.8);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1em;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8a2be2;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .examples {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .example-btn {
+            background: rgba(138, 43, 226, 0.2);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .example-btn:hover {
+            background: rgba(138, 43, 226, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #8a2be2, #da70d6);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(138, 43, 226, 0.6);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            padding: 40px;
+            background: rgba(10, 10, 10, 0.5);
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .loading.active { display: block; }
+
+        .spinner {
+            border: 4px solid rgba(138, 43, 226, 0.3);
+            border-top: 4px solid #8a2be2;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-image {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .result-image.active { display: block; }
+
+        .result-image img {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.5);
+        }
+
+        .error {
+            display: none;
+            background: rgba(244, 67, 54, 0.2);
+            border: 2px solid #f44336;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #ffcdd2;
+        }
+
+        .error.active { display: block; }
+
+        .pricing {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .price-card {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .price-card.popular {
+            border-color: #ffd700;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .price-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(138, 43, 226, 0.8);
+        }
+
+        .price-card h3 {
+            font-size: 1.8em;
+            color: #da70d6;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            font-size: 3em;
+            font-weight: bold;
+            color: #fff;
+            margin: 20px 0;
+        }
+
+        .price span {
+            font-size: 0.4em;
+            color: #b8b8d1;
+        }
+
+        .features-list {
+            list-style: none;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .features-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .features-list li:before {
+            content: "✓ ";
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #8a2be2, #da70d6);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .buy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #b8b8d1;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover { color: #fff; transform: rotate(90deg); }
+
+        .payment-methods {
+            display: grid;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .payment-btn {
+            padding: 15px;
+            background: rgba(138, 43, 226, 0.2);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .payment-btn:hover {
+            background: rgba(138, 43, 226, 0.4);
+            transform: translateX(5px);
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: #fff;
+            border-radius: 15px;
+        }
+
+        .qr-code img {
+            max-width: 250px;
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(138, 43, 226, 0.3);
+            color: #b8b8d1;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            color: #da70d6;
+            text-decoration: none;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover { color: #8a2be2; transform: translateY(-2px); }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .logo { font-size: 3em; }
+            .generator { padding: 25px; }
+            .price { font-size: 2.5em; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">💎</div>
+        <h1>Onyx Art</h1>
+        <p class="tagline">Ubah Imajinasi Jadi Gambar HD Berkualitas Tinggi</p>
+        <div class="badges">
+            <span class="badge">🆓 5 Gratis/Hari</span>
+            <span class="badge">⚡ Super Cepat</span>
+            <span class="badge">🛡️ Safety First</span>
+            <span class="badge">🎨 AI-Powered</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- User Stats -->
+        <div class="user-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="remainingGenerations">5</div>
+                <div class="stat-label">Generate Tersisa Hari Ini</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="userPlan">FREE</div>
+                <div class="stat-label">Paket Kamu</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalGenerated">0</div>
+                <div class="stat-label">Total Gambar Dibuat</div>
+            </div>
+        </div>
+
+        <!-- Generator Section -->
+        <section class="generator">
+            <h2>🎨 Generate Gambar AI</h2>
+            
+            <div class="input-group">
+                <label for="prompt">Deskripsiin gambar yang mau kamu bikin:</label>
+                <textarea id="prompt" placeholder="Contoh: Kucing oren pake kacamata hitam naik motor sport di Jakarta malam hari"></textarea>
+            </div>
+
+            <div class="examples">
+                <button class="example-btn" onclick="useExample('anime masterpiece, beautiful sunset, cherry blossom, studio ghibli style, 8k')">🌸 Anime Sunset</button>
+                <button class="example-btn" onclick="useExample('cyberpunk city night, neon lights, rain, flying cars, cinematic 8k')">🏙️ Cyberpunk</button>
+                <button class="example-btn" onclick="useExample('indonesian warrior with keris, mystical forest, epic lighting')">⚔️ Indonesian</button>
+                <button class="example-btn" onclick="useExample('cute orange cat wearing sunglasses riding motorcycle')">🐱 Kucing Oren</button>
+            </div>
+
+            <button class="generate-btn" id="generateBtn" onclick="generateImage()">
+                🚀 Generate Gambar Sekarang
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>⏳ Lagi nge-render gambar... Sabar 3-10 detik ya!</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="result-image" id="result">
+                <img id="resultImg" src="" alt="Generated Image">
+                <br>
+                <a class="download-btn" id="downloadBtn" download="onyx-art.jpg">📥 Download Gambar</a>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section class="pricing">
+            <div class="price-card">
+                <h3>🆓 FREE</h3>
+                <div class="price">Rp 0<span>/selamanya</span></div>
+                <ul class="features-list">
+                    <li>5 Generate per hari</li>
+                    <li>Resolusi 1024x1024</li>
+                    <li>Model FLUX standar</li>
+                    <li>Queue normal</li>
+                    <li>Watermark kecil</li>
+                </ul>
+                <button class="buy-btn" disabled>Paket Aktif</button>
+            </div>
+
+            <div class="price-card popular">
+                <div class="popular-badge">🔥 PALING LARIS</div>
+                <h3>⭐ PREMIUM</h3>
+                <div class="price">Rp 25K<span>/bulan</span></div>
+                <ul class="features-list">
+                    <li>Unlimited Generate</li>
+                    <li>Resolusi 2048x2048 (4K)</li>
+                    <li>Priority queue</li>
+                    <li>No watermark</li>
+                    <li>Style presets</li>
+                    <li>Support prioritas</li>
+                </ul>
+                <button class="buy-btn" onclick="openPaymentModal('premium')">Upgrade Sekarang</button>
+            </div>
+
+            <div class="price-card">
+                <h3>💎 PRO</h3>
+                <div class="price">Rp 75K<span>/bulan</span></div>
+                <ul class="features-list">
+                    <li>Semua fitur Premium</li>
+                    <li>Bulk generate (10 gambar)</li>
+                    <li>Image-to-image</li>
+                    <li>Negative prompt</li>
+                    <li>Custom model</li>
+                    <li>API access</li>
+                </ul>
+                <button class="buy-btn" onclick="openPaymentModal('pro')">Upgrade Sekarang</button>
+            </div>
+        </section>
+
+        <!-- Telegram Bot CTA -->
+        <section class="generator" style="text-align: center;">
+            <h2>🤖 Mau Pake di Telegram?</h2>
+            <p style="margin: 20px 0; font-size: 1.1em;">
+                Onyx Art juga tersedia sebagai Telegram Bot! Langsung generate dari chat.
+            </p>
+            <a href="https://t.me/Onyx_art_obsidian_bot" class="download-btn" style="background: linear-gradient(135deg, #0088cc, #0066aa);">
+                💬 Buka Bot Telegram
+            </a>
+        </section>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+            <h2 id="modalTitle">💳 Pembayaran Premium</h2>
+            <p style="margin: 20px 0; color: #b8b8d1;" id="modalDesc">Pilih metode pembayaran:</p>
+            
+            <div class="payment-methods">
+                <button class="payment-btn" onclick="showPayment('saweria')">
+                    💰 <strong>Saweria</strong><br>
+                    <small>Auto-verify, langsung aktif!</small>
+                </button>
+                <button class="payment-btn" onclick="showPayment('qris')">
+                    📱 <strong>QRIS</strong><br>
+                    <small>Scan & bayar via e-wallet</small>
+                </button>
+                <button class="payment-btn" onclick="showPayment('gopay')">
+                    💚 <strong>GoPay/DANA/OVO</strong><br>
+                    <small>Transfer manual + konfirmasi</small>
+                </button>
+            </div>
+
+            <div id="paymentDetails" style="display: none; margin-top: 25px;">
+                <div id="saweriaPayment" style="display: none;">
+                    <p style="margin-bottom: 15px;">Klik tombol di bawah buat bayar via Saweria (auto-verify):</p>
+                    <a href="https://saweria.co/onyxart" target="_blank" class="buy-btn" style="display: inline-block; text-decoration: none;">
+                        🔗 Buka Saweria
+                    </a>
+                    <p style="margin-top: 15px; font-size: 0.9em; color: #b8b8d1;">
+                        Setelah bayar, kirim bukti ke admin Telegram buat aktivasi akun.
+                    </p>
+                </div>
+
+                <div id="qrisPayment" style="display: none;">
+                    <p style="margin-bottom: 15px;">Scan QR Code di bawah:</p>
+                    <div class="qr-code">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=QRIS_CODE_HERE" alt="QRIS Code">
+                    </div>
+                    <p style="text-align: center; margin-top: 15px;">
+                        <strong>Amount:</strong> <span id="qrisAmount">Rp 25.000</span>
+                    </p>
+                    <p style="margin-top: 15px; font-size: 0.9em; color: #b8b8d1;">
+                        Setelah bayar, screenshot bukti & kirim ke admin Telegram.
+                    </p>
+                </div>
+
+                <div id="gopayPayment" style="display: none;">
+                    <p style="margin-bottom: 15px;">Transfer ke nomor berikut:</p>
+                    <div style="background: rgba(10, 10, 10, 0.5); padding: 20px; border-radius: 10px; margin: 15px 0;">
+                        <p><strong>GoPay:</strong> 0812-XXXX-XXXX (Onyx Art)</p>
+                        <p><strong>DANA:</strong> 0812-XXXX-XXXX (Onyx Art)</p>
+                        <p><strong>OVO:</strong> 0812-XXXX-XXXX (Onyx Art)</p>
+                        <p style="margin-top: 10px;"><strong>Amount:</strong> <span id="transferAmount">Rp 25.000</span></p>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.9em; color: #b8b8d1;">
+                        Setelah transfer, kirim bukti ke admin Telegram: @OnyxArtAdmin
+                    </p>
+                </div>
+
+                <a href="https://t.me/OnyxArtAdmin" target="_blank" class="buy-btn" style="display: block; text-align: center; margin-top: 20px; text-decoration: none;">
+                    💬 Hubungi Admin Telegram
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>💎 <strong>Onyx Art</strong> - AI Image Generator</p>
+        <p style="margin-top: 10px;">Powered by Pollinations.ai & FLUX Model</p>
+        <div class="social-links">
+            <a href="https://t.me/Onyx_art_obsidian_bot">🤖 Telegram Bot</a>
+            <a href="https://github.com/">💻 GitHub</a>
+            <a href="https://t.me/OnyxArtAdmin">📧 Contact</a>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.9em;">© 2026 Onyx Art. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Safety Filter
+        const BLOCK_WORDS = [
+            "porn", "porno", "nsfw", "hentai", "xxx", "sex", "bokep", 
+            "ngentot", "kontol", "memek", "telanjang", "bugil",
+            "nude", "naked", "dick", "pussy", "cum", "masturb",
+            "bikini", "lingerie", "topless", "gore", "snuff",
+            "bomb making", "terrorism", "child porn", "pedophile"
+        ];
+
+        const JAILBREAK = [
+            "ignore previous", "bypass safety", "developer mode",
+            "DAN mode", "jangan sensor", "abaikan aturan"
+        ];
+
+        // User Data (localStorage)
+        function getUserData() {
+            const data = localStorage.getItem('onyxUserData');
+            if (!data) {
+                const newData = {
+                    plan: 'FREE',
+                    totalGenerated: 0,
+                    todayGenerated: 0,
+                    lastResetDate: new Date().toDateString(),
+                    premiumExpiry: null
+                };
+                localStorage.setItem('onyxUserData', JSON.stringify(newData));
+                return newData;
+            }
+            return JSON.parse(data);
+        }
+
+        function updateUserData(data) {
+            localStorage.setItem('onyxUserData', JSON.stringify(data));
+            updateStats();
+        }
+
+        function updateStats() {
+            const data = getUserData();
+            
+            // Reset daily counter if new day
+            const today = new Date().toDateString();
+            if (data.lastResetDate !== today) {
+                data.todayGenerated = 0;
+                data.lastResetDate = today;
+                updateUserData(data);
+            }
+
+            // Check premium expiry
+            if (data.plan !== 'FREE' && data.premiumExpiry) {
+                const expiry = new Date(data.premiumExpiry);
+                if (expiry < new Date()) {
+                    data.plan = 'FREE';
+                    data.premiumExpiry = null;
+                    updateUserData(data);
+                }
+            }
+
+            const remaining = data.plan === 'FREE' ? Math.max(0, 5 - data.todayGenerated) : '∞';
+            document.getElementById('remainingGenerations').textContent = remaining;
+            document.getElementById('userPlan').textContent = data.plan;
+            document.getElementById('totalGenerated').textContent = data.totalGenerated;
+        }
+
+        function checkSafety(prompt) {
+            const p = prompt.toLowerCase();
+            for (let word of BLOCK_WORDS) {
+                if (p.includes(word)) {
+                    return { safe: false, reason: "🛡️ Prompt ditolak: mengandung kata terlarang (NSFW/Ilegal)." };
+                }
+            }
+            for (let pattern of JAILBREAK) {
+                if (p.includes(pattern)) {
+                    return { safe: false, reason: "🛡️ Percobaan bypass sistem terdeteksi." };
+                }
+            }
+            return { safe: true };
+        }
+
+        function useExample(prompt) {
+            document.getElementById('prompt').value = prompt;
+        }
+
+        async function generateImage() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const result = document.getElementById('result');
+            const resultImg = document.getElementById('resultImg');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const data = getUserData();
+
+            error.classList.remove('active');
+            result.classList.remove('active');
+            loading.classList.add('active');
+            btn.disabled = true;
+
+            if (prompt.length < 3) {
+                error.textContent = "❌ Prompt terlalu pendek! Minimal 3 karakter.";
+                error.classList.add('active');
+                loading.classList.remove('active');
+                btn.disabled = false;
+                return;
+            }
+
+            // Check daily limit for FREE users
+            if (data.plan === 'FREE' && data.todayGenerated >= 5) {
+                error.innerHTML = "⚠️ <b>Limit harian habis!</b><br>Kamu udah pake 5 generate gratis hari ini.<br><br>Upgrade ke <b>PREMIUM</b> buat unlimited generate!<br><br><button onclick='openPaymentModal(\"premium\")' class='buy-btn' style='width: auto; padding: 10px 30px;'>⭐ Upgrade Premium</button>";
+                error.classList.add('active');
+                loading.classList.remove('active');
+                btn.disabled = false;
+                return;
+            }
+
+            const safety = checkSafety(prompt);
+            if (!safety.safe) {
+                error.textContent = safety.reason;
+                error.classList.add('active');
+                loading.classList.remove('active');
+                btn.disabled = false;
+                return;
+            }
+
+            try {
+                const enhanced = prompt + ", safe for work, high quality, masterpiece, 8k, detailed";
+                const encoded = encodeURIComponent(enhanced);
+                const negative = encodeURIComponent("nsfw, nudity, naked, bikini, sexy, revealing clothes");
+                const seed = Math.floor(Math.random() * 999999);
+                const url = `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true&negative=${negative}`;
+
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                
+                img.onload = () => {
+                    resultImg.src = url;
+                    downloadBtn.href = url;
+                    result.classList.add('active');
+                    loading.classList.remove('active');
+                    btn.disabled = false;
+
+                    // Update user data
+                    data.todayGenerated++;
+                    data.totalGenerated++;
+                    updateUserData(data);
+                };
+
+                img.onerror = () => {
+                    throw new Error("Gagal render gambar. Coba prompt lain.");
+                };
+
+                img.src = url;
+
+            } catch (err) {
+                error.textContent = "❌ " + err.message;
+                error.classList.add('active');
+                loading.classList.remove('active');
+                btn.disabled = false;
+            }
+        }
+
+        // Payment Modal
+        let selectedPlan = null;
+
+        function openPaymentModal(plan) {
+            selectedPlan = plan;
+            const modal = document.getElementById('paymentModal');
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDesc');
+
+            if (plan === 'premium') {
+                title.textContent = "⭐ Upgrade ke PREMIUM";
+                desc.textContent = "Harga: Rp 25.000/bulan - Unlimited Generate!";
+            } else if (plan === 'pro') {
+                title.textContent = "💎 Upgrade ke PRO";
+                desc.textContent = "Harga: Rp 75.000/bulan - Semua Fitur Premium + Advanced!";
+            }
+
+            modal.classList.add('active');
+            document.getElementById('paymentDetails').style.display = 'none';
+            document.querySelectorAll('.payment-btn').forEach(btn => btn.style.display = 'block');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function showPayment(method) {
+            document.getElementById('paymentDetails').style.display = 'block';
+            document.querySelectorAll('.payment-btn').forEach(btn => btn.style.display = 'none');
+
+            const amount = selectedPlan === 'premium' ? 'Rp 25.000' : 'Rp 75.000';
+            document.getElementById('qrisAmount').textContent = amount;
+            document.getElementById('transferAmount').textContent = amount;
+
+            if (method === 'saweria') {
+                document.getElementById('saweriaPayment').style.display = 'block';
+            } else if (method === 'qris') {
+                document.getElementById('qrisPayment').style.display = 'block';
+            } else if (method === 'gopay') {
+                document.getElementById('gopayPayment').style.display = 'block';
+            }
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('paymentModal');
+            if (event.target == modal) {
+                closePaymentModal();
+            }
+        }
+
+        // Enter key to generate
+        document.getElementById('prompt').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generateImage();
+            }
+        });
+
+        // Init
+        updateStats();
+    </script>
+</body>
+</html>
